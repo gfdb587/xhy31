@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>点点点小游戏</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(#ff9a9e, #fad0c4);
+      font-family: Arial, sans-serif;
+      text-align: center;
+      height: 100vh;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .score { font-size: 24px; color: white; padding: 20px; font-weight: bold; }
+    .time { font-size: 20px; color: white; margin-bottom: 20px; }
+    .game-area {
+      position: relative;
+      height: 70vh;
+    }
+    .target {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      background: #ff5777;
+      color: white;
+      font-size: 36px;
+      line-height: 80px;
+      border-radius: 50%;
+      user-select: none;
+      transition: all 0.3s;
+    }
+    .game-over {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      background: rgba(0,0,0,0.5);
+      padding: 30px;
+      border-radius: 20px;
+    }
+    .final { font-size: 30px; }
+    .final-score { font-size: 28px; margin: 20px 0; }
+    button {
+      padding: 10px 30px;
+      font-size: 20px;
+      background: #ff5777;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="score">分数：0</div>
+  <div class="time">剩余时间：30秒</div>
+  <div class="game-area" id="gameArea">
+    <div class="target" id="target">👆点我！</div>
+  </div>
+
+  <script>
+    const scoreEl = document.querySelector('.score');
+    const timeEl = document.querySelector('.time');
+    const target = document.getElementById('target');
+    const gameArea = document.getElementById('gameArea');
+
+    let score = 0;
+    let time = 30;
+    let gameOver = false;
+    let timer;
+
+    function startGame() {
+      score = 0;
+      time = 30;
+      gameOver = false;
+      scoreEl.textContent = '分数：0';
+      timeEl.textContent = '剩余时间：30秒';
+      moveTarget();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        time--;
+        timeEl.textContent = `剩余时间：${time}秒`;
+        if (time <= 0) endGame();
+      }, 1000);
+      // 清除结束界面
+      const overDiv = document.querySelector('.game-over');
+      if (overDiv) overDiv.remove();
+    }
+
+    function moveTarget() {
+      const maxX = gameArea.clientWidth - 80;
+      const maxY = gameArea.clientHeight - 80;
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+      target.style.left = x + 'px';
+      target.style.top = y + 'px';
+    }
+
+    function endGame() {
+      clearInterval(timer);
+      gameOver = true;
+      const overDiv = document.createElement('div');
+      overDiv.className = 'game-over';
+      overDiv.innerHTML = `
+        <div class="final">游戏结束！</div>
+        <div class="final-score">最终得分：${score}</div>
+        <button onclick="startGame()">再玩一次</button>
+      `;
+      document.body.appendChild(overDiv);
+    }
+
+    gameArea.addEventListener('click', (e) => {
+      if (gameOver) return;
+      if (e.target === target || e.target.id === 'target') {
+        score++;
+        scoreEl.textContent = `分数：${score}`;
+        moveTarget();
+      }
+    });
+
+    // 开始游戏
+    startGame();
+  </script>
+</body>
+</html>
